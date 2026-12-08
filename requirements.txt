@@ -1,0 +1,12 @@
+Django
+djangorestframework
+requests
+psutil
+django-prometheus
+python-json-logger
+opentelemetry-distro
+opentelemetry-exporter-otlp
+opentelemetry-instrumentation-django
+opentelemetry-instrumentation-sqlite3
+opentelemetry-instrumentation-requests
+coverage

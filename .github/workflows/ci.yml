@@ -1,0 +1,56 @@
+name: CI — Build, Test, Sonar, Trivy
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-test-analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies (Build)
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install django-prometheus python-json-logger coverage
+
+      - name: Run tests & coverage
+        run: |
+          python -m coverage run manage.py test
+          python -m coverage xml -o coverage.xml
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Build Docker image
+        run: docker build -t corua:${{ github.sha }} .
+
+      - name: Trivy scan (filesystem)
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/app" -w /app aquasec/trivy:latest fs \
+            --scanners vuln,misconfig \
+            --skip-dirs ".git,venv,__pycache__" \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 .
+
+      - name: Trivy scan (Docker image)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 corua:${{ github.sha }}
