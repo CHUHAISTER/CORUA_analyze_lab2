@@ -10,3 +10,8 @@ opentelemetry-instrumentation-django
 opentelemetry-instrumentation-sqlite3
 opentelemetry-instrumentation-requests
 coverage
+gunicorn
+whitenoise
+psycopg2-binary
+dj-database-url
+python-dotenv
