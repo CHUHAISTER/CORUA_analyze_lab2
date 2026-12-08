@@ -16,7 +16,7 @@ const HomePage = () => {
     };
 
     // Send the data to the backend using fetch
-    fetch("http://127.0.0.1:8000/api/find_account", {
+    fetch("/api/find_account", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
