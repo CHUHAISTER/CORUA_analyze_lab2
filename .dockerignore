@@ -1,4 +1,9 @@
 .git
+.env
+db.sqlite3
 __pycache__
-*.sqlite3
+*.pyc
+venv
+.venv
 frontend/node_modules
+staticfiles

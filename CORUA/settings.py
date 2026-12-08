@@ -21,10 +21,12 @@ ALLOWED_HOSTS = os.getenv(
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
-        "CSRF_TRUSTED_ORIGINS", "https://*.azurewebsites.net"
+        "CSRF_TRUSTED_ORIGINS", "https://*.run.app"
     ).split(",")
     if origin.strip()
 ]
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     'django.contrib.admin',
